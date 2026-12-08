@@ -13,7 +13,7 @@ android {
         minSdk 24
         targetSdk 34
         // versionCode naik otomatis di GitHub Actions (nomor run), supaya APK baru bisa menimpa yang lama
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+        versionCode = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
         versionName "1.0"
     }
 
