@@ -493,6 +493,7 @@
 
                 <!-- Suhu -->
                 <LinearLayout
+                    android:id="@+id/headerSensor"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -527,6 +528,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/rowSuhu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -560,6 +562,7 @@
 
                 <!-- Cuaca -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardCuaca"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="12dp"

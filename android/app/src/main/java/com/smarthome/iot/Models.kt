@@ -20,7 +20,9 @@ data class DeviceStatusItem(
     @SerializedName("status_device") val statusDevice: String? = null,
     // Sensor (bukan relay -- read-only, dilaporkan ESP lewat heartbeat)
     @SerializedName("status_pir") val statusPir: String? = null,
-    @SerializedName("status_dor_win") val statusDorWin: String? = null
+    @SerializedName("status_dor_win") val statusDorWin: String? = null,
+    // Jenis chip yang dilaporkan firmware: "esp32" | "esp8266". null = firmware lama (dianggap lengkap).
+    @SerializedName("chip") val chip: String? = null
 )
 
 data class StatusListResponse(
@@ -48,6 +50,12 @@ val RELAY_FIELDS = listOf(
     RelayField("Relay 4", "status4"),
     RelayField("Relay 5", "status5"), // output sensor PIR (menyala otomatis saat ada gerak)
 )
+
+/** ESP8266 (pin & RAM terbatas) hanya mendukung Relay 1-2 + Auto. Selain itu (ESP32 / belum diketahui) = semua fitur. */
+val DeviceStatusItem.isLite: Boolean get() = chip.equals("esp8266", ignoreCase = true)
+
+/** Relay yang ditampilkan untuk device ini. */
+fun DeviceStatusItem.visibleRelays(): List<RelayField> = if (isLite) RELAY_FIELDS.take(2) else RELAY_FIELDS
 
 data class SuhuField(val label: String, val jsonKey: String)
 

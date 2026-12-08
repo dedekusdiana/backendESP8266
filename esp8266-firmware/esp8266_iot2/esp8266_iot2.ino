@@ -445,8 +445,9 @@ void publishTelemetry() {
   const char* pirDummy     = random(0, 10) < 2 ? "ON" : "OFF";
   const char* doorWinDummy = random(0, 10) < 3 ? "ON" : "OFF";
 
-  StaticJsonDocument<320> doc;
+  StaticJsonDocument<352> doc;
   doc["device"] = deviceName;
+  doc["chip"] = "esp8266"; // jenis chip -> app hanya menampilkan Relay 1-2 + Auto
   doc["suhu"] = suhuText1;
   doc["suhu2"] = suhuText2;
   doc["suhu3"] = suhuText3;
@@ -454,7 +455,7 @@ void publishTelemetry() {
   doc["status_pir"] = pirDummy;
   doc["status_dor_win"] = doorWinDummy;
 
-  char payload[300];
+  char payload[330];
   size_t payloadLen = serializeJson(doc, payload, sizeof(payload));
 
   if (mqttClient.publish(telemetryTopic, (const uint8_t*)payload, payloadLen, true)) {

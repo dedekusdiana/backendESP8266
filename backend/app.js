@@ -349,10 +349,13 @@ app.post('/api/mqtt-event', async (req, res) => {
 
     const onOff = (v) => (v === 'ON' || v === 'OFF' ? v : null);
     const txt = (v) => (v === undefined || v === null ? null : String(v).slice(0, 20));
+    // Jenis chip dilaporkan firmware ("esp32" | "esp8266"). Nilai lain/kosong diabaikan (kolom tidak diubah).
+    const chipRaw = typeof data.chip === 'string' ? data.chip.trim().toLowerCase() : '';
+    const chipVal = chipRaw === 'esp32' || chipRaw === 'esp8266' ? chipRaw : null;
     await pool.query(
-      `INSERT INTO iot2 (device, suhu, suhu2, suhu3, cuaca, status_pir, status_dor_win, last_heartbeat)
+      `INSERT INTO iot2 (device, suhu, suhu2, suhu3, cuaca, status_pir, status_dor_win, chip, last_heartbeat)
        VALUES ($1, COALESCE($2::varchar, '0'), COALESCE($3::varchar, '0'), COALESCE($4::varchar, '0'),
-               COALESCE($5::varchar, '-'), COALESCE($6::varchar, 'OFF'), COALESCE($7::varchar, 'OFF'), NOW())
+               COALESCE($5::varchar, '-'), COALESCE($6::varchar, 'OFF'), COALESCE($7::varchar, 'OFF'), $8::varchar, NOW())
        ON CONFLICT (device) DO UPDATE SET
          suhu  = COALESCE($2::varchar, iot2.suhu),
          suhu2 = COALESCE($3::varchar, iot2.suhu2),
@@ -360,9 +363,10 @@ app.post('/api/mqtt-event', async (req, res) => {
          cuaca = COALESCE($5::varchar, iot2.cuaca),
          status_pir     = COALESCE($6::varchar, iot2.status_pir),
          status_dor_win = COALESCE($7::varchar, iot2.status_dor_win),
+         chip           = COALESCE($8::varchar, iot2.chip),
          last_heartbeat = NOW()`,
       [device, txt(data.suhu), txt(data.suhu2), txt(data.suhu3), txt(data.cuaca),
-       onOff(data.status_pir), onOff(data.status_dor_win)]
+       onOff(data.status_pir), onOff(data.status_dor_win), chipVal]
     );
     res.json({ success: true, device });
   } catch (err) {

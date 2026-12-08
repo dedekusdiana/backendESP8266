@@ -408,6 +408,7 @@ void publishTelemetry() {
 
   StaticJsonDocument<384> doc;
   doc["device"] = deviceName;
+  doc["chip"] = "esp32"; // jenis chip -> app menampilkan semua fitur
   doc["suhu"] = s1;
   doc["suhu2"] = s2;
   doc["suhu3"] = s3;

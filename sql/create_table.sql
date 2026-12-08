@@ -77,3 +77,10 @@ ALTER TABLE iot2
 ALTER TABLE iot2
   ADD COLUMN IF NOT EXISTS status_pir     VARCHAR(20) NOT NULL DEFAULT 'OFF', -- ON = ada gerak, OFF = aman
   ADD COLUMN IF NOT EXISTS status_dor_win VARCHAR(20) NOT NULL DEFAULT 'OFF'; -- ON = buka, OFF = tutup
+
+-- ============================================================
+-- Jenis chip device: 'esp32' (semua fitur) atau 'esp8266' (hanya Relay 1-2 + Auto).
+-- Diisi otomatis dari telemetry MQTT (field "chip" yang dikirim firmware).
+-- NULL = firmware lama yang belum mengirim field chip (app menganggapnya lengkap).
+-- ============================================================
+ALTER TABLE iot2 ADD COLUMN IF NOT EXISTS chip VARCHAR(10);

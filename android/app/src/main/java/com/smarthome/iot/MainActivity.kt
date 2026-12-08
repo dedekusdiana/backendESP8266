@@ -365,6 +365,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Mode "lite" (ESP8266): sembunyikan Suhu, Cuaca, PIR, Pintu/Jendela, dan tile ringkasannya.
+     * Relay 3-5 sudah difilter di RelayAdapter lewat visibleRelays(). Auto tetap tampil di kedua chip.
+     */
+    private fun applyChipLayout(lite: Boolean) {
+        val vis = if (lite) android.view.View.GONE else android.view.View.VISIBLE
+        binding.headerSensor.visibility = vis
+        binding.rowSuhu.visibility = vis
+        binding.cardCuaca.visibility = vis
+        binding.sensorRecyclerView.visibility = vis
+        (binding.tvDashTemp.parent as? android.view.View)?.visibility = vis
+        (binding.tvDashDoor.parent as? android.view.View)?.visibility = vis
+        (binding.tvDashPir.parent as? android.view.View)?.visibility = vis
+    }
+
     private fun bindStatus(item: DeviceStatusItem) {
         val device = selectedDevice ?: item.device
 
@@ -392,10 +407,13 @@ class MainActivity : AppCompatActivity() {
         val isOnline = item.statusDevice.equals("online", ignoreCase = true)
         setDeviceStatusVisual(isOnline)
 
+        // ESP8266 hanya punya Relay 1-2 + Auto; ESP32 (atau chip belum diketahui) menampilkan semuanya.
+        applyChipLayout(item.isLite)
+
         // Ringkasan rumah hanya memvisualisasikan data yang sudah diterima aplikasi.
-        val lightKeys = listOf("status", "status2", "status3", "status4")
+        val lightKeys = item.visibleRelays().map { it.jsonKey }.filter { it != "status5" }
         val lightsOn = lightKeys.count { item.valueFor(it).equals("ON", ignoreCase = true) }
-        binding.tvDashLights.text = "$lightsOn / 4 " + if (lightsOn == 1) "ON" else "ON"
+        binding.tvDashLights.text = "$lightsOn / ${lightKeys.size} ON"
 
         binding.tvDashTemp.text = t1
         val doorOpen = item.valueForSensor("status_dor_win").equals("ON", ignoreCase = true)

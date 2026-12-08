@@ -15,17 +15,24 @@ class RelayAdapter(
     private var currentDevice: String = ""
     private var currentItem: DeviceStatusItem? = null
     private var deviceOnline: Boolean = true
+    private var fields: List<RelayField> = RELAY_FIELDS
 
     fun submitStatus(device: String, item: DeviceStatusItem, isDeviceOnline: Boolean) {
         currentDevice = device
         currentItem = item
         deviceOnline = isDeviceOnline
-        notifyItemRangeChanged(0, RELAY_FIELDS.size)
+        val newFields = item.visibleRelays()
+        if (newFields.size != fields.size) {
+            fields = newFields
+            notifyDataSetChanged() // jumlah baris berubah (ESP8266 <-> ESP32)
+        } else {
+            notifyItemRangeChanged(0, fields.size)
+        }
     }
 
     /** Dipanggil setelah user rename label, supaya baris itu langsung refresh. */
     fun refreshLabels() {
-        notifyItemRangeChanged(0, RELAY_FIELDS.size)
+        notifyItemRangeChanged(0, fields.size)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RelayViewHolder {
@@ -34,13 +41,13 @@ class RelayAdapter(
     }
 
     override fun onBindViewHolder(holder: RelayViewHolder, position: Int) {
-        val field = RELAY_FIELDS[position]
+        val field = fields[position]
         val value = currentItem?.valueFor(field.jsonKey) ?: "OFF"
         val label = labelPrefs.getLabel(currentDevice, field.jsonKey, field.label)
         holder.bind(field, label, value, deviceOnline)
     }
 
-    override fun getItemCount(): Int = RELAY_FIELDS.size
+    override fun getItemCount(): Int = fields.size
 
     class RelayViewHolder(
         private val binding: ItemRelayBinding,
