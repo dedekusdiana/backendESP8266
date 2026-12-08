@@ -271,7 +271,7 @@ class MainActivity : AppCompatActivity() {
                     response.isSuccessful -> {
                         deviceStore.add(device, code)
                         selectedDevice = device
-                        setDatabaseStatus(true, "Terhubung ke server")
+                        setDatabaseStatus(true, "DK IoT")
                         Toast.makeText(this@MainActivity, "Device ditambahkan", Toast.LENGTH_SHORT).show()
                         loadDeviceListThenStatus()
                     }
@@ -314,12 +314,12 @@ class MainActivity : AppCompatActivity() {
                 val response = RetrofitClient.apiService.getStatus(device, code)
                 when {
                     response.isSuccessful -> {
-                        setDatabaseStatus(true, "Terhubung ke server")
+                        setDatabaseStatus(true, "DK IoT")
                         response.body()?.let { bindStatus(it) }
                     }
                     response.code() == 404 -> {
                         // Kode benar, tapi alat belum pernah online (belum ada heartbeat masuk)
-                        setDatabaseStatus(true, "Terhubung ke server")
+                        setDatabaseStatus(true, "DK IoT")
                         setDeviceStatusVisual(false)
                     }
                     response.code() == 403 -> {
